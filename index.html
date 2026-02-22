@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>20x TEAM | Gaming Universe</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --p: #00d2ff; --s: #ff0055; --bg: #050505; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: white; font-family: 'Poppins', sans-serif; overflow-x: hidden; }
+        
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; text-align: center; }
+        
+        header h1 { font-family: 'Orbitron'; font-size: clamp(1.5rem, 5vw, 3rem); margin: 20px 0; background: linear-gradient(90deg, var(--p), var(--s)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Profil Kartları */
+        .profiles { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
+        .card { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px; width: 280px; border: 1px solid rgba(255,255,255,0.1); transition: 0.3s; }
+        .card:hover { transform: scale(1.05); border-color: var(--p); }
+        .profile-img { width: 120px; height: 120px; border-radius: 50%; border: 3px solid white; object-fit: cover; }
+
+        /* Oyun Alanı */
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding: 20px; }
+        .game-wrapper { background: #111; border-radius: 15px; padding: 15px; border: 1px solid #333; position: relative; }
+        .fullscreen-btn { position: absolute; top: 10px; right: 10px; cursor: pointer; color: var(--p); }
+        
+        canvas { background: #000; display: block; margin: 10px auto; max-width: 100%; border: 1px solid #444; touch-action: none; }
+        
+        .controls-mobile { display: none; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 150px; margin: 10px auto; }
+        @media (max-width: 768px) { .controls-mobile { display: grid; } }
+
+        button { padding: 10px; background: var(--p); border: none; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        /* Müzik Player */
+        .music-bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); padding: 10px 20px; border-radius: 50px; display: flex; align-items: center; gap: 15px; border: 1px solid var(--p); z-index: 1000; width: 95%; max-width: 400px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="container">
+    <header><h1>20x GAMING HUB</h1></header>
+
+    <div class="profiles">
+        <div class="card">
+            <img src="https://scontent.cdninstagram.com/v/t51.82787-19/624779348_17850513174667497_5656565761546887848_n.jpg?stp=dst-jpg_s206x206_tt6&_nc_cat=102&ccb=7-5&_nc_sid=bf7eb4&_nc_ohc=2z4qeWhEiJcQ7kNvwHWePGC&_nc_oc=Adnn_-DIJ1k81pTwGQwruFDheQ7Y8I6N4a5N4yk1HW6uyA9a7uAw4E6EHgchToWT2RpeOITHnu_BuMtg31h8Eukw&_nc_ad=z-m&_nc_cid=0&_nc_zt=24&_nc_ht=scontent.cdninstagram.com&_nc_gid=5WK082Qbq5eh5o0QILodBg&oh=00_AfuxkQohAmPbSZT7ma-IBlGNwOPh2upCzWztJFbI5REpuQ&oe=69A14FB3" class="profile-img">
+            <h3>Alper.20x</h3>
+        </div>
+        <div class="card">
+            <img src="https://scontent.cdninstagram.com/v/t51.82787-19/625108279_17988012860930710_1954468150112627269_n.jpg?stp=dst-jpg_s206x206_tt6&_nc_cat=102&ccb=7-5&_nc_sid=bf7eb4&_nc_ohc=40cpCkqZreMQ7kNvwEqWZzW&_nc_oc=Adk_CkJL0u46XvUotjQ1QTSYgWmnvMOX5TVtATtPa0u3lFfh7KMtHODP5f-xYFfLOAA&_nc_zt=24&_nc_ht=scontent.cdninstagram.com&_nc_gid=zd0Q36FPmjv1hsfU5rMadg&oh=00_AfthGfOAx_O3btGXdFL8iay0TsE7wOez8AZT3w9CoWLfAA&oe=69A136C1" class="profile-img">
+            <h3>Bora20x</h3>
+        </div>
+    </div>
+
+    <div class="game-grid">
+        <div class="game-wrapper" id="snake-cont">
+            <i class="fas fa-expand fullscreen-btn" onclick="toggleFS('snake-cont')"></i>
+            <h3>Pro Snake</h3>
+            <canvas id="snakeGame" width="300" height="300"></canvas>
+            <div class="controls-mobile">
+                <div></div><button onclick="changeDir(0,-1)">↑</button><div></div>
+                <button onclick="changeDir(-1,0)">←</button><button onclick="changeDir(0,1)">↓</button><button onclick="changeDir(1,0)">→</button>
+            </div>
+        </div>
+
+        <div class="game-wrapper" id="fps-cont">
+            <i class="fas fa-expand fullscreen-btn" onclick="toggleFS('fps-cont')"></i>
+            <h3>20x Shooter FPS</h3>
+            <canvas id="fpsGame" width="300" height="200"></canvas>
+            <p>Ekrana tıkla ve hedefleri vur!</p>
+            <p>Skor: <span id="fps-score">0</span></p>
+        </div>
+
+        <div class="game-wrapper" id="dodge-cont">
+            <i class="fas fa-expand fullscreen-btn" onclick="toggleFS('dodge-cont')"></i>
+            <h3>Space Dodge</h3>
+            <canvas id="dodgeGame" width="300" height="200"></canvas>
+            <p>Engellerden kaç!</p>
+        </div>
+    </div>
+</div>
+
+<div class="music-bar">
+    <i class="fas fa-play" id="mPlay" onclick="toggleM()"></i>
+    <marquee id="mName">Şarkı 1 - 20x Gaming Mix</marquee>
+    <audio id="audio" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+</div>
+
+<script>
+    // Sayfa Kaymasını Engelleme (Yön tuşları için)
+    window.addEventListener("keydown", function(e) {
+        if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+            e.preventDefault();
+        }
+    }, false);
+
+    // Tam Ekran Modu
+    function toggleFS(id) {
+        let el = document.getElementById(id);
+        if(!document.fullscreenElement) el.requestFullscreen();
+        else document.exitFullscreen();
+    }
+
+    // --- YILAN OYUNU (Gelişmiş: Kendine çarpma dahil) ---
+    const sCan = document.getElementById('snakeGame');
+    const sCtx = sCan.getContext('2d');
+    let snake = [{x:10, y:10}], food = {x:5, y:5}, sx=1, sy=0;
+    
+    function changeDir(x,y) { if(x !== -sx || y !== -sy) { sx=x; sy=y; } }
+    window.addEventListener('keydown', e => {
+        if(e.key==="ArrowUp") changeDir(0,-1);
+        if(e.key==="ArrowDown") changeDir(0,1);
+        if(e.key==="ArrowLeft") changeDir(-1,0);
+        if(e.key==="ArrowRight") changeDir(1,0);
+    });
+
+    function updateSnake() {
+        let head = {x: snake[0].x + sx, y: snake[0].y + sy};
+        
+        // Kendine çarpma kontrolü
+        if(snake.some((seg, i) => i !== 0 && seg.x === head.x && seg.y === head.y)) {
+            snake = [{x:10, y:10}]; sx=1; sy=0; return;
+        }
+        // Duvara çarpma
+        if(head.x<0 || head.x>19 || head.y<0 || head.y>19) {
+            snake = [{x:10, y:10}]; sx=1; sy=0; return;
+        }
+
+        snake.unshift(head);
+        if(head.x === food.x && head.y === food.y) {
+            food = {x:Math.floor(Math.random()*20), y:Math.floor(Math.random()*20)};
+        } else snake.pop();
+
+        sCtx.fillStyle="black"; sCtx.fillRect(0,0,300,300);
+        sCtx.fillStyle="lime"; snake.forEach(s=>sCtx.fillRect(s.x*15, s.y*15, 14, 14));
+        sCtx.fillStyle="red"; sCtx.fillRect(food.x*15, food.y*15, 14, 14);
+    }
+    setInterval(updateSnake, 100);
+
+    // --- FPS SHOOTER (Basit 2D Adam Vurma Mekaniği) ---
+    const fCan = document.getElementById('fpsGame');
+    const fCtx = fCan.getContext('2d');
+    let targets = [], fScore = 0;
+
+    fCan.addEventListener('mousedown', e => {
+        const rect = fCan.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        targets.forEach((t, i) => {
+            if(Math.hypot(t.x-mx, t.y-my) < 20) {
+                targets.splice(i, 1);
+                fScore++;
+                document.getElementById('fps-score').innerText = fScore;
+            }
+        });
+    });
+
+    function updateFPS() {
+        fCtx.fillStyle="#222"; fCtx.fillRect(0,0,300,200);
+        if(Math.random() < 0.03) targets.push({x: Math.random()*280+10, y: Math.random()*180+10, r:20});
+        fCtx.fillStyle="red";
+        targets.forEach(t => {
+            fCtx.beginPath(); fCtx.arc(t.x, t.y, 15, 0, Math.PI*2); fCtx.fill();
+            fCtx.strokeStyle="white"; fCtx.stroke();
+        });
+        requestAnimationFrame(updateFPS);
+    }
+    updateFPS();
+
+    // --- SPACE DODGE ---
+    const dCan = document.getElementById('dodgeGame');
+    const dCtx = dCan.getContext('2d');
+    let playerX = 140, enemies = [];
+
+    dCan.addEventListener('mousemove', e => {
+        const rect = dCan.getBoundingClientRect();
+        playerX = e.clientX - rect.left - 10;
+    });
+
+    function updateDodge() {
+        dCtx.fillStyle="#000520"; dCtx.fillRect(0,0,300,200);
+        dCtx.fillStyle= "cyan"; dCtx.fillRect(playerX, 170, 20, 20);
+        
+        if(Math.random() < 0.05) enemies.push({x: Math.random()*280, y: 0});
+        dCtx.fillStyle="orange";
+        enemies.forEach((en, i) => {
+            en.y += 3;
+            dCtx.fillRect(en.x, en.y, 15, 15);
+            if(en.y > 200) enemies.splice(i, 1);
+            if(en.y > 170 && en.x > playerX && en.x < playerX+20) enemies = []; // Reset
+        });
+        requestAnimationFrame(updateDodge);
+    }
+    updateDodge();
+
+    // Müzik
+    const a = document.getElementById('audio');
+    function toggleM() {
+        if(a.paused) { a.play(); document.getElementById('mPlay').className="fas fa-pause"; }
+        else { a.pause(); document.getElementById('mPlay').className="fas fa-play"; }
+    }
+
+    // Arka Plan Partikül
+    const bCan = document.getElementById('bg-canvas');
+    const bCtx = bCan.getContext('2d');
+    bCan.width = window.innerWidth; bCan.height = window.innerHeight;
+    let p = [];
+    for(let i=0; i<50; i++) p.push({x:Math.random()*bCan.width, y:Math.random()*bCan.height, s:Math.random()*2});
+    function drawBG() {
+        bCtx.clearRect(0,0,bCan.width, bCan.height);
+        bCtx.fillStyle="rgba(255,255,255,0.1)";
+        p.forEach(i => { i.y += 0.5; if(i.y > bCan.height) i.y = 0; bCtx.beginPath(); bCtx.arc(i.x, i.y, i.s, 0, Math.PI*2); bCtx.fill(); });
+        requestAnimationFrame(drawBG);
+    }
+    drawBG();
+</script>
+</body>
+</html>
